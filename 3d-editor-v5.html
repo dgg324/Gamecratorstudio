@@ -64,10 +64,16 @@ input[readonly]{flex:1;width:100%}
 #driveControls.active{display:grid}
 #driveControls button{width:48px;height:46px;padding:0;font-size:18px;touch-action:none;user-select:none}
 #driveControls .spacer{visibility:hidden}
+#app.fullscreen-editor #panel{position:absolute;top:74px;right:12px;bottom:12px;z-index:5;width:min(340px,calc(100vw - 24px));box-shadow:0 12px 40px #0008}
+#app.fullscreen-editor #viewport{min-height:0}
+#app:fullscreen{width:100%;max-width:none;background:var(--bg)}
+#app:fullscreen #viewport{min-height:0}
 @media(max-width:700px){
- header{height:58px;padding:0 11px}.brand{font-size:11px}.brand small{font-size:8px}.actions button{padding:9px 10px}
+ header{height:58px;padding:0 11px}.brand{font-size:9px;letter-spacing:.4px}.brand small{font-size:8px}.actions{gap:4px}.actions button{padding:8px 9px}
+ #fullscreenToggle{padding:8px}
  #workspace{flex-direction:column}#viewport{flex:1;min-height:190px}
  #panel{width:100%;max-height:55dvh;border-left:0;border-top:1px solid #ffffff16;padding:10px 11px max(12px,env(safe-area-inset-bottom))}
+ #app.fullscreen-editor #panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:55dvh}
  .panel-heading{display:none}.tabs{margin-bottom:10px}.tools{grid-template-columns:repeat(4,1fr);gap:6px}
  .tools button{font-size:10px;min-height:45px;padding:6px 3px;text-align:center}
 }
@@ -75,15 +81,15 @@ input[readonly]{flex:1;width:100%}
 </style>
 </head>
 <body><div id="app">
-<header><div class="brand">✦ GAMECREATOR<span>STUDIO</span> / RACE TRACKS</div><div class="actions"><button onclick="location.href='index.html'">⌂ Home</button><button class="primary" id="save">Save</button></div></header>
+<header><div class="brand">✦ GAMECREATOR<span>STUDIO</span> / RACE</div><div class="actions"><button onclick="location.href='index.html'">⌂ Home</button><button class="primary" id="save">Save</button><button id="fullscreenToggle" aria-label="Editor fullscreen" title="Fullscreen">⛶</button></div></header>
 <div id="workspace"><div id="viewport"><canvas id="renderCanvas"></canvas><div id="loading">3D-engine starten…</div><div id="hint">Sleep om te draaien · Knijp om te zoomen · Tik om te selecteren</div><div id="raceHud"><strong id="raceSpeed">0</strong> km/u · <span id="raceSurfaceLabel">Circuit</span></div><div id="driveControls" aria-label="Autobediening"><span class="spacer"></span><button type="button" data-drive="forward" aria-label="Gas">▲</button><span class="spacer"></span><button type="button" data-drive="left" aria-label="Links">◀</button><button type="button" data-drive="reverse" aria-label="Rem en achteruit">▼</button><button type="button" data-drive="right" aria-label="Rechts">▶</button></div><div id="status">Renderer starten…</div></div>
 <aside id="panel"><div class="panel-heading">STUDIO CONTROLS</div>
 <div class="tabs"><button class="active" data-tab="create">＋ Maken</button><button data-tab="edit">↗ Bewerken</button><button data-tab="scene">▤ Scene</button><button data-tab="race" aria-label="Racebaan maken">🏁 Race</button><button data-tab="settings" aria-label="Instellingen">⚙</button></div>
 <section class="section active" id="create"><div class="tools"><button data-add="box">🧊 Kubus</button><button data-add="sphere">🔵 Bol</button><button data-add="cylinder">🥫 Cilinder</button><button data-add="ground">▰ Platform</button><button id="importModel">⬆ 3D-model</button><input id="modelFile" type="file" accept=".glb,.gltf,.babylon" hidden></div><div class="row"><button id="duplicate">Dupliceren</button><button id="delete">Verwijderen</button></div><small>Voeg basisvormen toe of importeer eigen .glb/.gltf-modellen. Modellen worden lokaal in de huidige scène geladen.</small></section>
 <section class="section" id="edit"><div class="row"><label for="selectedName">Objectnaam</label><input id="selectedName" value="Niets geselecteerd" placeholder="Selecteer een object"></div><div class="transform-grid" aria-label="Positie in XYZ"><span class="group">Positie</span><span class="axis">X</span><span class="axis">Y</span><span class="axis">Z</span><span class="group">m</span><input data-transform="position.x" type="number" step="0.01" aria-label="Positie X"><input data-transform="position.y" type="number" step="0.01" aria-label="Positie Y"><input data-transform="position.z" type="number" step="0.01" aria-label="Positie Z"></div><div class="transform-grid" aria-label="Rotatie in graden"><span class="group">Rotatie</span><span class="axis">X°</span><span class="axis">Y°</span><span class="axis">Z°</span><span class="group">°</span><input data-transform="rotation.x" type="number" step="0.01" aria-label="Rotatie X in graden"><input data-transform="rotation.y" type="number" step="0.01" aria-label="Rotatie Y in graden"><input data-transform="rotation.z" type="number" step="0.01" aria-label="Rotatie Z in graden"></div><div class="transform-grid" aria-label="Schaal in XYZ"><span class="group">Schaal</span><span class="axis">X</span><span class="axis">Y</span><span class="axis">Z</span><span class="group">×</span><input data-transform="scaling.x" type="number" min="0.01" step="0.01" aria-label="Schaal X"><input data-transform="scaling.y" type="number" min="0.01" step="0.01" aria-label="Schaal Y"><input data-transform="scaling.z" type="number" min="0.01" step="0.01" aria-label="Schaal Z"></div><div class="row"><button data-mode="move">Verplaatsen</button><button data-mode="rotate">Draaien</button><button data-mode="scale">Schalen</button></div><div class="row"><button data-axis="x">X +</button><button data-axis="y">Y +</button><button data-axis="z">Z +</button></div><small>Voer positie en schaal in met decimalen; rotatie is in graden. De velden veranderen direct met de scene.</small></section>
 <section class="section" id="scene"><div class="row"><button id="newScene">Nieuwe scene</button><button id="resetCamera">Camera reset</button></div><div class="object-list" id="objectList" aria-label="Objecten in de scene"></div><div class="row"><button id="export">Exporteer scene</button><button id="load">Laad lokaal project</button></div><div class="row"><button id="importProject">Importeer JSON</button><input id="projectFile" type="file" accept=".json,application/json" hidden></div><small>De objectenlijst selecteert objecten rechtstreeks. Projecten bevatten de volledige Babylon-scene en worden lokaal opgeslagen.</small></section>
-<section class="section" id="race"><div class="race-style"><label for="trackStyle">Baanomgeving</label><select id="trackStyle"><option value="track">Circuit / asfalt</option><option value="offroad">Offroad / zand</option><option value="city">Stad</option><option value="snow">Sneeuw</option></select></div><div class="race-actions"><button id="newTrack">＋ Nieuwe baan</button><button id="drawTrack">Punten tekenen</button><button id="undoTrackPoint">↶ Laatste punt</button><button id="clearTrack">Wissen</button></div><div id="trackProgress">0 punten · plaats minimaal 3 punten op het veld</div><div class="row"><button class="primary" id="generateTrack" disabled>Genereer gesloten racebaan</button></div><div class="row"><button id="testDrive" disabled>🚗 Test rijden</button></div><p class="race-copy">Tik op het 3D-veld om bochten te plaatsen. Kies een omgeving en genereer een gesloten circuit met wegdek, bermen, startstreep en bijpassende omgeving.</p><p class="race-copy">Rijden: W/↑ gas, S/↓ rem, A/← en D/→ sturen. Op mobiel verschijnen touchknoppen. Buiten de baan remt de auto af.</p></section>
-<section class="section" id="settings"><div class="row"><label for="quality">Kwaliteit</label><select id="quality"><option value="high">Hoog</option><option value="balanced" selected>Gebalanceerd</option><option value="battery">Batterijbesparing</option></select></div><div class="row"><label><input type="checkbox" id="grid" checked> Hulpraster tonen</label></div><small>Gebalanceerd is een goed startpunt voor telefoons. Werkelijke prestaties hangen af van apparaat, browser en scènegrootte.</small></section>
+<section class="section" id="race"><div class="race-style"><label for="trackStyle">Baanomgeving</label><select id="trackStyle"><option value="track">Circuit / asfalt</option><option value="offroad">Offroad / zand</option><option value="city">Stad</option><option value="snow">Sneeuw</option></select></div><div class="race-actions"><button id="newTrack">＋ Nieuwe baan</button><button id="drawTrack">Punten tekenen</button><button id="undoTrackPoint">↶ Laatste punt</button><button id="clearTrack">Wissen</button></div><div id="trackProgress">0 punten · plaats minimaal 3 punten op het veld</div><div class="row"><button class="primary" id="generateTrack" disabled>Genereer gesloten racebaan</button></div><div class="row"><button id="testDrive" disabled>🚗 Test rijden</button></div><p class="race-copy">Tik op het 3D-veld om bochten te plaatsen. Kies een omgeving en genereer een gesloten circuit met wegdek, bermen, startstreep en bijpassende omgeving.</p><p class="race-copy">Rijden: W/↑ gas, S/↓ rem, A/← en D/→ sturen. Op mobiel verschijnen touchknoppen. De camera vergrendelt achter de auto; buiten de baan neemt de grip af.</p></section>
+<section class="section" id="settings"><div class="row"><label for="quality">Renderkwaliteit</label><select id="quality"><option value="high">Hoog</option><option value="balanced" selected>Gebalanceerd</option><option value="battery">Batterijbesparing</option></select></div><div class="row"><label for="meshQuality">Modeldetail</label><select id="meshQuality"><option value="high">High-poly</option><option value="balanced" selected>Gebalanceerd</option><option value="low">Mobiel / low-poly</option></select></div><div class="row"><label><input type="checkbox" id="shadows" checked> Realtime schaduwkaarten</label></div><div class="row"><label><input type="checkbox" id="volumetricLighting"> Volumetric god rays (zwaarder)</label></div><div class="row"><label><input type="checkbox" id="grid" checked> Hulpraster tonen</label></div><small>PBR-materialen staan standaard aan. High-poly verhoogt de meshdichtheid; volumetric god rays zijn een schermruimte-effect en vragen extra GPU-kracht. Echte ray tracing is niet ingeschakeld, zodat de editor bruikbaar blijft op mobiel.</small></section>
 </aside></div></div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.40.0/babylonjs.loaders.min.js"></script>
@@ -101,8 +107,82 @@ const driveKeyMap={ArrowUp:"forward",KeyW:"forward",ArrowDown:"reverse",KeyS:"re
 const trackWidth=8;
 let engine,scene,camera,selected=null,objects=[],mode="move";
 let currentSurface="track",trackPoints=[],trackCenterline=[],drawingTrack=false,driving=false,car=null,carSpeed=0;
+let meshDetail="balanced",shadowsEnabled=true,shadowGenerator=null,volumetricPostProcess=null;
 function status(t){$("status").textContent=t}
-function material(hex){const m=new BABYLON.StandardMaterial("mat",scene);m.diffuseColor=BABYLON.Color3.FromHexString(hex);return m}
+function material(hex,metallic=.05,roughness=.72){
+ const m=new BABYLON.PBRMaterial("mat",scene);
+ m.albedoColor=BABYLON.Color3.FromHexString(hex);m.metallic=metallic;m.roughness=roughness;
+ return m
+}
+function detailSegments(low,balanced,high){
+ return meshDetail==="high"?high:meshDetail==="low"?low:balanced
+}
+function registerShadowCaster(mesh){
+ if(!mesh)return;
+ mesh.receiveShadows=shadowsEnabled&&mesh.name!=="Grid"&&mesh.name!=="VolumetricLightSource";
+ if(shadowGenerator&&mesh.name!=="Grid"&&mesh.name!=="VolumetricLightSource"&&mesh.getTotalVertices?.()>0)
+  shadowGenerator.addShadowCaster(mesh,false)
+}
+function unregisterShadowCaster(mesh){
+ if(mesh&&shadowGenerator)shadowGenerator.removeShadowCaster(mesh,false)
+}
+function setupSceneLighting(target){
+ volumetricPostProcess?.dispose();volumetricPostProcess=null;
+ shadowGenerator?.dispose();shadowGenerator=null;
+ let sun=target.getLightByName("RaceSun");
+ if(!sun){
+  sun=new BABYLON.DirectionalLight("RaceSun",new BABYLON.Vector3(-.5,-1,.35),target);
+  sun.position.set(35,55,-25)
+ }
+ sun.intensity=1.35;
+ if(shadowsEnabled){
+  if(typeof BABYLON.ShadowGenerator!=="function"){
+   shadowsEnabled=false;$("shadows").checked=false;status("Schaduwkaarten zijn niet beschikbaar in deze renderer")
+  }else try{
+   const resolution=$("quality").value==="high"?2048:$("quality").value==="battery"?512:1024;
+   shadowGenerator=new BABYLON.ShadowGenerator(resolution,sun);
+   shadowGenerator.usePercentageCloserFiltering=true;
+   shadowGenerator.filteringQuality=BABYLON.ShadowGenerator.QUALITY_LOW;
+   shadowGenerator.bias=.0005;shadowGenerator.normalBias=.02
+  }catch(error){
+   shadowGenerator?.dispose();shadowGenerator=null;
+   shadowsEnabled=false;$("shadows").checked=false;
+   status("Schaduwkaarten konden niet worden gestart: "+error.message)
+  }
+ }
+ target.meshes.forEach(registerShadowCaster);
+ updateVolumetricLighting()
+}
+function updateVolumetricLighting(){
+ volumetricPostProcess?.dispose();volumetricPostProcess=null;
+ let source=scene?.getMeshByName("VolumetricLightSource");
+ if(!$("volumetricLighting").checked||!scene||!camera){if(source)source.isVisible=false;return}
+ if(typeof BABYLON.VolumetricLightScatteringPostProcess!=="function"){
+  $("volumetricLighting").checked=false;if(source)source.isVisible=false;
+  status("Volumetric god rays zijn niet beschikbaar in deze renderer");return
+ }
+ if(!source){
+  source=BABYLON.MeshBuilder.CreateSphere("VolumetricLightSource",{diameter:1,segments:8},scene);
+  source.isPickable=false;
+  source.material=material("#fff4cf",0,.2);source.material.emissiveColor=new BABYLON.Color3(1,.88,.62);
+  source.metadata={kind:"lightSource",editorHidden:true}
+ }
+ try{
+  source.parent=camera;source.position.set(18,18,80);source.isVisible=true;
+  const mobile=matchMedia("(max-width: 700px)").matches||/iPhone|iPad|Android/i.test(navigator.userAgent);
+  const ratio=$("quality").value==="high"&&!mobile ? .5 : .35;
+  const samples=$("quality").value==="high"&&!mobile?32:12;
+  volumetricPostProcess=new BABYLON.VolumetricLightScatteringPostProcess(
+   "RaceGodRays",ratio,camera,source,samples,BABYLON.Texture.BILINEAR_SAMPLINGMODE,engine,false,scene
+  );
+  volumetricPostProcess.exposure=.25;volumetricPostProcess.decay=.96;
+  volumetricPostProcess.weight=.35;volumetricPostProcess.density=.72;
+  status("Volumetric god rays actief · schermruimte-effect")
+ }catch(error){
+  $("volumetricLighting").checked=false;source.isVisible=false;
+  status("Volumetric verlichting kon niet worden gestart: "+error.message)
+ }
+}
 function syncObjects(){objects=scene.meshes.filter(m=>m.metadata?.kind&&!m.metadata.editorHidden&&m.name!=="Grid")}
 function refreshObjectList(){
  const list=$("objectList");list.replaceChildren();
@@ -135,13 +215,13 @@ function pick(m){
 function add(type,pos){
  let mesh;
  if(type==="box")mesh=BABYLON.MeshBuilder.CreateBox("Kubus",{size:2},scene);
- if(type==="sphere")mesh=BABYLON.MeshBuilder.CreateSphere("Bol",{diameter:1.8,segments:24},scene);
- if(type==="cylinder")mesh=BABYLON.MeshBuilder.CreateCylinder("Cilinder",{height:2,diameter:1.4,tessellation:24},scene);
+ if(type==="sphere")mesh=BABYLON.MeshBuilder.CreateSphere("Bol",{diameter:1.8,segments:detailSegments(12,24,64)},scene);
+ if(type==="cylinder")mesh=BABYLON.MeshBuilder.CreateCylinder("Cilinder",{height:2,diameter:1.4,tessellation:detailSegments(12,24,64)},scene);
  if(type==="ground")mesh=BABYLON.MeshBuilder.CreateBox("Platform",{width:6,height:.25,depth:6},scene);
  if(!mesh)return;
  mesh.position.copyFrom(pos||new BABYLON.Vector3(0,type==="ground"?0:1,0));
  mesh.material=material(["#6489ef","#e49b57","#6bc5a2","#bd83e8"][objects.length%4]);
- mesh.metadata={kind:type};objects.push(mesh);pick(mesh);return mesh
+ mesh.metadata={kind:type};registerShadowCaster(mesh);objects.push(mesh);pick(mesh);return mesh
 }
 function hasGeneratedTrack(){return !!scene?.meshes.some(mesh=>mesh.metadata?.kind==="raceTrack")}
 function refreshRaceUI(){
@@ -168,13 +248,14 @@ function ensureRaceGround(){
  let ground=scene.getMeshByName("RaceGround");
  if(!ground){
   ground=BABYLON.MeshBuilder.CreateGround("RaceGround",{width:180,height:180,subdivisions:2},scene);
-  ground.position.y=-.08;ground.metadata={kind:"raceGround",editorHidden:true}
+  ground.position.y=-.08;ground.metadata={kind:"raceGround",editorHidden:true};registerShadowCaster(ground)
  }
  ground.isPickable=true;setSurface(currentSurface);return ground
 }
 function smoothTrack(points){
  if(points.length<3)return [];
- const curve=BABYLON.Curve3.CreateCatmullRomSpline(points,Math.max(8,points.length*8),true);
+ const density=detailSegments(5,10,24);
+ const curve=BABYLON.Curve3.CreateCatmullRomSpline(points,Math.max(8,points.length*density),true);
  const result=curve.getPoints();
  if(result.length>3&&BABYLON.Vector3.Distance(result[0],result[result.length-1])<.001)result.pop();
  return result
@@ -193,10 +274,11 @@ function refreshTrackFromScene(){
 }
 function tagRaceMesh(mesh,kind,hidden=true){
  mesh.metadata={...(mesh.metadata||{}),kind,raceGenerated:true,editorHidden:hidden,surfaceType:currentSurface};
+ registerShadowCaster(mesh);
  return mesh
 }
 function removeRaceMeshes(keepWaypoints=false){
- scene.meshes.slice().filter(mesh=>mesh.metadata?.raceGenerated&&!(keepWaypoints&&mesh.metadata.kind==="trackWaypoint")).forEach(mesh=>mesh.dispose(false,false));
+ scene.meshes.slice().filter(mesh=>mesh.metadata?.raceGenerated&&!(keepWaypoints&&mesh.metadata.kind==="trackWaypoint")).forEach(mesh=>{unregisterShadowCaster(mesh);mesh.dispose(false,false)});
 }
 function invalidateGeneratedTrack(){
  if(!hasGeneratedTrack())return;
@@ -208,21 +290,24 @@ function addWaypoint(point){
  const first=trackPoints[0];
  if(first&&BABYLON.Vector3.Distance(first,point)<2.5){status("De baan sluit vanzelf; plaats het laatste punt verder van het begin");return}
  invalidateGeneratedTrack();
- const marker=BABYLON.MeshBuilder.CreateSphere("Baanpunt "+(trackPoints.length+1),{diameter:.55,segments:12},scene);
+ const marker=BABYLON.MeshBuilder.CreateSphere("Baanpunt "+(trackPoints.length+1),{diameter:.55,segments:detailSegments(8,12,32)},scene);
  marker.position.set(point.x,.18,point.z);
  marker.material=material("#77dce9");
  marker.metadata={kind:"trackWaypoint",trackPointIndex:trackPoints.length,editorHidden:true,raceGenerated:true};
+ registerShadowCaster(marker);
  trackPoints.push(new BABYLON.Vector3(point.x,.16,point.z));trackCenterline=[];
  refreshRaceUI();status("Baanpunt "+trackPoints.length+" geplaatst")
 }
 function startNewTrack(){
- removeRaceMeshes();trackPoints=[];trackCenterline=[];car=null;carSpeed=0;drawingTrack=true;driving=false;releaseDriveInputs();
+ if(driving)setDriving(false);
+ removeRaceMeshes();trackPoints=[];trackCenterline=[];car=null;carSpeed=0;drawingTrack=true;releaseDriveInputs();
  for(const mesh of objects)if(mesh.name==="Kubus"||mesh.name==="Platform")mesh.setEnabled(false);
  ensureRaceGround();scene.getMeshByName("Grid")?.setEnabled(true);document.querySelector('[data-tab="race"]').click();syncObjects();pick(null);refreshRaceUI();
  status("Tik op het veld om de route uit te tekenen")
 }
 function toggleTrackDrawing(){
- drawingTrack=!drawingTrack;driving=false;releaseDriveInputs();ensureRaceGround();refreshRaceUI();
+ if(driving)setDriving(false);
+ drawingTrack=!drawingTrack;releaseDriveInputs();ensureRaceGround();refreshRaceUI();
  if(drawingTrack)scene.meshes.filter(mesh=>mesh.metadata?.kind==="trackWaypoint").forEach(mesh=>mesh.setEnabled(true));
  status(drawingTrack?"Tik op het veld om baanpunten toe te voegen":"Tekenen gepauzeerd")
 }
@@ -230,7 +315,8 @@ function undoTrackPoint(){
  if(!trackPoints.length)return status("Er zijn nog geen baanpunten");
  invalidateGeneratedTrack();
  const marker=scene.meshes.find(mesh=>mesh.metadata?.kind==="trackWaypoint"&&mesh.metadata.trackPointIndex===trackPoints.length-1);
- marker?.dispose(false,false);trackPoints.pop();trackCenterline=[];
+ if(marker){unregisterShadowCaster(marker);marker.dispose(false,false)}
+ trackPoints.pop();trackCenterline=[];
  refreshRaceUI();status("Laatste baanpunt verwijderd")
 }
 function applyTrackTheme(){
@@ -246,10 +332,10 @@ function addTrackDecoration(position,kind,index){
   mesh.position.set(position.x,height/2-.08,position.z);
   mesh.material=material(["#596273","#77717d","#8b8173","#536b79"][index%4])
  }else if(kind==="snow"){
-  mesh=BABYLON.MeshBuilder.CreateCylinder("Sneeuwspar",{height:3+(index%3),diameterTop:0,diameterBottom:1.8,tessellation:7},scene);
+  mesh=BABYLON.MeshBuilder.CreateCylinder("Sneeuwspar",{height:3+(index%3),diameterTop:0,diameterBottom:1.8,tessellation:detailSegments(6,12,32)},scene);
   mesh.position.set(position.x,1.4+(index%3)*.35,position.z);mesh.material=material(index%2?"#45725d":"#5c896e")
  }else if(kind==="offroad"){
-  mesh=BABYLON.MeshBuilder.CreateSphere("Rots",{diameter:.8+(index%3)*.35,segments:8},scene);
+  mesh=BABYLON.MeshBuilder.CreateSphere("Rots",{diameter:.8+(index%3)*.35,segments:detailSegments(6,12,32)},scene);
   mesh.position.set(position.x,.22,position.z);mesh.material=material(index%2?"#8a7861":"#685f54")
  }else{
   mesh=BABYLON.MeshBuilder.CreateBox("Baanbarrier",{width:1.4,height:.65,depth:.5},scene);
@@ -265,7 +351,7 @@ function generateTrack(){
  },0))/2;
  if(area<12)return status("Maak een grotere lus met meer ruimte tussen de bochten");
  try{
-  if(driving){driving=false;releaseDriveInputs()}
+  if(driving)setDriving(false);
   removeRaceMeshes(true);car=null;carSpeed=0;applyTrackTheme();
   const sampled=smoothTrack(trackPoints);if(sampled.length<6)throw Error("De baan is te klein om te genereren");
   const left=[],right=[],leftOuter=[],rightOuter=[];
@@ -280,7 +366,7 @@ function generateTrack(){
   });
   const preset=surfacePresets[currentSurface];
   const road=BABYLON.MeshBuilder.CreateRibbon("Racebaan",{pathArray:[left,right],closePath:true,closeArray:false},scene);
-  road.material=material(preset.road);tagRaceMesh(road,"raceTrack",false);road.isPickable=true;
+  road.material=material(preset.road,.02,.9);tagRaceMesh(road,"raceTrack",false);road.isPickable=true;
   for(const [inner,outer] of [[left,leftOuter],[right,rightOuter]]){
    const curb=BABYLON.MeshBuilder.CreateRibbon("Baanrand",{pathArray:[inner,outer],closePath:true,closeArray:false},scene);
    curb.material=material(preset.edge);tagRaceMesh(curb,"trackEdge",true);curb.isPickable=false
@@ -310,22 +396,27 @@ function createTestCar(){
  const start=trackCenterline[0],next=trackCenterline[1];
  car=BABYLON.MeshBuilder.CreateBox("Testauto",{width:1.35,height:.55,depth:2.5},scene);
  car.position.set(start.x,.45,start.z);car.rotation.y=Math.atan2(next.x-start.x,next.z-start.z);
- car.material=material("#e75555");car.metadata={kind:"raceCar",raceGenerated:true};
+ car.material=material("#e75555",.28,.32);car.metadata={kind:"raceCar",raceGenerated:true};registerShadowCaster(car);
  for(const [x,z] of [[-.74,-.72],[.74,-.72],[-.74,.72],[.74,.72]]){
-  const wheel=BABYLON.MeshBuilder.CreateCylinder("Autowiel",{height:.27,diameter:.52,tessellation:12},scene);
+  const wheel=BABYLON.MeshBuilder.CreateCylinder("Autowiel",{height:.27,diameter:.52,tessellation:detailSegments(10,16,32)},scene);
   wheel.parent=car;wheel.position.set(x,-.1,z);wheel.rotation.z=Math.PI/2;wheel.material=material("#20242a");
-  wheel.metadata={kind:"raceCarPart",raceGenerated:true,editorHidden:true}
+  wheel.metadata={kind:"raceCarPart",raceGenerated:true,editorHidden:true};registerShadowCaster(wheel)
  }
  const windowMesh=BABYLON.MeshBuilder.CreateBox("Voorruit",{width:.96,height:.28,depth:.82},scene);
  windowMesh.parent=car;windowMesh.position.set(0,.32,-.15);windowMesh.material=material("#9bd6e7");
- windowMesh.metadata={kind:"raceCarPart",raceGenerated:true,editorHidden:true};
+ windowMesh.metadata={kind:"raceCarPart",raceGenerated:true,editorHidden:true};registerShadowCaster(windowMesh)
  syncObjects();refreshObjectList();return car
 }
 function releaseDriveInputs(){Object.keys(driveInput).forEach(key=>driveInput[key]=false)}
 function setDriving(value){
  driving=value;drawingTrack=false;releaseDriveInputs();
- if(driving){camera.setTarget(car.position);camera.alpha=car.rotation.y+Math.PI;camera.beta=1.05;camera.radius=14}
- else if(camera&&trackCenterline.length)camera.setTarget(trackCenterline[0]);
+ if(driving){
+  camera?.detachControl(canvas);
+  if(camera){camera.setTarget(car.position);camera.alpha=car.rotation.y+Math.PI;camera.beta=1.05;camera.radius=14}
+ }else{
+  camera?.attachControl(canvas,true);
+  if(camera&&trackCenterline.length)camera.setTarget(trackCenterline[0])
+ }
  refreshRaceUI();status(driving?"Test rijden · gebruik W/A/S/D of de pijltjes":"Rit gepauzeerd")
 }
 function toggleTestDrive(){
@@ -359,7 +450,7 @@ function updateDriving(delta){
  car.rotation.y+=steering*turnFactor*1.6*dt*Math.sign(carSpeed||1);
  car.position.x+=Math.sin(car.rotation.y)*carSpeed*dt;
  car.position.z+=Math.cos(car.rotation.y)*carSpeed*dt;
- camera.setTarget(car.position);camera.alpha=car.rotation.y+Math.PI;
+ camera.setTarget(car.position);camera.alpha=car.rotation.y+Math.PI;camera.beta=1.05;camera.radius=14;
  $("raceSpeed").textContent=String(Math.round(Math.abs(carSpeed)*3.6));
  $("raceHud").title=onTrack?"Op de baan":"Buiten de baan · lagere grip"
 }
@@ -367,7 +458,9 @@ function makeScene(){
  const next=new BABYLON.Scene(engine);next.clearColor=new BABYLON.Color4(.055,.085,.14,1);
  const nextCamera=new BABYLON.ArcRotateCamera("Camera",-Math.PI/4,Math.PI/3,17,new BABYLON.Vector3(0,1,0),next);
  nextCamera.lowerRadiusLimit=3;nextCamera.upperRadiusLimit=80;nextCamera.wheelPrecision=45;
- const light=new BABYLON.HemisphericLight("Ambient",new BABYLON.Vector3(0,1,0),next);light.intensity=.9;
+ const light=new BABYLON.HemisphericLight("Ambient",new BABYLON.Vector3(0,1,0),next);light.intensity=.65;
+ const sun=new BABYLON.DirectionalLight("RaceSun",new BABYLON.Vector3(-.5,-1,.35),next);
+ sun.position.set(35,55,-25);sun.intensity=1.35;
  const lines=[];for(let i=-20;i<=20;i++){lines.push([new BABYLON.Vector3(i,.006,-20),new BABYLON.Vector3(i,.006,20)]);lines.push([new BABYLON.Vector3(-20,.006,i),new BABYLON.Vector3(20,.006,i)])}
  const grid=BABYLON.MeshBuilder.CreateLineSystem("Grid",{lines,updatable:false},next);grid.color=new BABYLON.Color3(.22,.31,.48);grid.alpha=.48;grid.isPickable=false;
  return next
@@ -375,6 +468,7 @@ function makeScene(){
 function attachScene(next){
  scene=next;camera=scene.activeCamera;
  if(camera){camera.lowerRadiusLimit=3;camera.upperRadiusLimit=80;camera.wheelPrecision=45;camera.attachControl(canvas,true)}
+ setupSceneLighting(scene);upgradeEditorMaterials(scene);
  syncObjects();pick(null);refreshTrackFromScene();
  scene.onPointerObservable.add(info=>{
   if(info.type!==BABYLON.PointerEventTypes.POINTERPICK)return;
@@ -386,6 +480,13 @@ function attachScene(next){
   if(driving)return;
   const m=info.pickInfo?.hit?info.pickInfo.pickedMesh:null;
   pick(m?.metadata?.kind&&!m.metadata.editorHidden?m:null)
+ })
+}
+function upgradeEditorMaterials(target){
+ target.meshes.forEach(mesh=>{
+  if(!mesh.metadata?.kind||mesh.metadata.kind==="imported"||mesh.material instanceof BABYLON.PBRMaterial)return;
+  const color=mesh.material?.diffuseColor;
+  if(color?.toHexString)mesh.material=material(color.toHexString())
  })
 }
 async function serializeProject(){
@@ -403,6 +504,7 @@ function restoreLegacyProject(data){
   if(!supported.has(item.kind)||![item.p,item.r,item.s].every(value=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite))||!/^#[\da-f]{6}$/i.test(item.c||""))
    throw Error("Ongeldige objectgegevens in het v1-project");
  }
+ if(driving)setDriving(false);
  const previous=scene,previousCamera=camera,replacement=makeScene();
  scene=replacement;objects=[];
  try{
@@ -415,12 +517,14 @@ function restoreLegacyProject(data){
   }
   previousCamera?.detachControl(canvas);attachScene(replacement);previous.dispose();status("Oud project gemigreerd en geladen")
  }catch(error){
-  replacement.dispose();scene=previous;camera=previousCamera;previousCamera?.attachControl(canvas,true);syncObjects();pick(null);throw error
+  replacement.dispose();scene=previous;camera=previousCamera;previousCamera?.attachControl(canvas,true);
+  setupSceneLighting(previous);syncObjects();pick(null);throw error
  }
 }
 async function restoreProject(data){
  if(data?.format==="GCS3D"&&data.version===1)return restoreLegacyProject(data);
  validateProject(data);
+ if(driving)setDriving(false);
  let replacement;
  try{
   replacement=await BABYLON.SceneLoader.LoadAsync("","data:"+JSON.stringify(data.scene),engine);
@@ -428,7 +532,7 @@ async function restoreProject(data){
   const prior=scene,priorCamera=camera;
   priorCamera?.detachControl(canvas);
   try{attachScene(replacement);prior.dispose()}
-  catch(error){scene=prior;camera=priorCamera;priorCamera?.attachControl(canvas,true);syncObjects();pick(null);throw error}
+  catch(error){scene=prior;camera=priorCamera;priorCamera?.attachControl(canvas,true);setupSceneLighting(prior);syncObjects();pick(null);throw error}
   status("Volledige scene geladen")
  }catch(error){replacement?.dispose();throw error}
 }
@@ -483,6 +587,33 @@ async function exportProject(){
   setTimeout(()=>URL.revokeObjectURL(url),1000);status("Complete scene geëxporteerd")
  }catch(error){status("Exporteren mislukt: "+error.message)}
 }
+function syncFullscreenUi(){
+ const app=$("app"),active=document.fullscreenElement===app||document.webkitFullscreenElement===app||app.classList.contains("fullscreen-editor");
+ $("fullscreenToggle").textContent=active?"⤢":"⛶";
+ $("fullscreenToggle").title=active?"Fullscreen sluiten":"Fullscreen";
+ $("fullscreenToggle").setAttribute("aria-label",active?"Fullscreen sluiten":"Editor fullscreen")
+}
+async function toggleEditorFullscreen(){
+ const app=$("app"),active=document.fullscreenElement===app||document.webkitFullscreenElement===app||app.classList.contains("fullscreen-editor");
+ if(active){
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+   try{
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)await exit.call(document);
+    else throw Error("Fullscreen verlaten wordt niet ondersteund")
+   }catch(error){status("Fullscreen verlaten mislukt: "+error.message)}
+  }else app.classList.remove("fullscreen-editor");
+  syncFullscreenUi();engine?.resize();return
+ }
+ const request=app.requestFullscreen||app.webkitRequestFullscreen;
+ if(request){
+  try{await request.call(app);app.classList.remove("fullscreen-editor");status("Fullscreen actief · druk op Escape om terug te keren")}
+  catch{app.classList.add("fullscreen-editor");status("Browser-fullscreen niet beschikbaar · focusmodus actief")}
+ }else{
+  app.classList.add("fullscreen-editor");status("Focusmodus actief · bediening blijft beschikbaar")
+ }
+ syncFullscreenUi();engine?.resize()
+}
 async function boot(){
  try{
   if(!window.BABYLON)throw Error("Babylon.js kon niet laden. Controleer je internetverbinding.");
@@ -502,7 +633,8 @@ $("newTrack").onclick=startNewTrack;
 $("drawTrack").onclick=toggleTrackDrawing;
 $("undoTrackPoint").onclick=undoTrackPoint;
 $("clearTrack").onclick=()=>{
- removeRaceMeshes();trackPoints=[];trackCenterline=[];car=null;carSpeed=0;drawingTrack=false;driving=false;releaseDriveInputs();
+ if(driving)setDriving(false);
+ removeRaceMeshes();trackPoints=[];trackCenterline=[];car=null;carSpeed=0;drawingTrack=false;releaseDriveInputs();
  syncObjects();pick(null);refreshRaceUI();status("Baanpunten en gegenereerde onderdelen gewist")
 };
 $("generateTrack").onclick=generateTrack;
@@ -548,13 +680,15 @@ $("selectedName").addEventListener("change",()=>{
 });
 $("delete").onclick=()=>{
  if(!selected)return;
- const removed=selected;objects=objects.filter(mesh=>mesh!==removed);removed.dispose();pick(null)
+ const removed=selected;objects=objects.filter(mesh=>mesh!==removed);
+ removed.getChildMeshes?.().forEach(unregisterShadowCaster);
+ unregisterShadowCaster(removed);removed.dispose();pick(null)
 };
 $("duplicate").onclick=()=>{
  if(!selected)return;
  const copy=selected.clone(selected.name+" kopie");
  if(!copy)return status("Dit object kan niet worden gedupliceerd");
- copy.metadata={...(selected.metadata||{})};copy.position.x+=1.3;objects.push(copy);pick(copy)
+ copy.metadata={...(selected.metadata||{})};copy.position.x+=1.3;registerShadowCaster(copy);objects.push(copy);pick(copy)
 };
 $("importModel").onclick=()=>$("modelFile").click();
 $("modelFile").onchange=async event=>{
@@ -567,7 +701,7 @@ $("modelFile").onchange=async event=>{
   try{result=await BABYLON.SceneLoader.ImportMeshAsync("", "", url, scene)}
   finally{URL.revokeObjectURL(url)}
   const imported=result.meshes.filter(mesh=>mesh.getTotalVertices()>0);
-  imported.forEach(mesh=>{mesh.isPickable=true;mesh.metadata={...(mesh.metadata||{}),kind:"imported"};objects.push(mesh)});
+  imported.forEach(mesh=>{mesh.isPickable=true;mesh.metadata={...(mesh.metadata||{}),kind:"imported"};registerShadowCaster(mesh);objects.push(mesh)});
   if(imported.length){refreshObjectList();pick(imported[0]);status("Model geïmporteerd: "+file.name)}
   else status("Bestand geladen, maar bevatte geen zichtbare meshes")
  }catch(error){status("Importeren mislukt: "+error.message)}
@@ -585,9 +719,11 @@ $("projectFile").onchange=async event=>{
 };
 $("newScene").onclick=()=>{
  if(!confirm("Nieuwe scene starten? Sla eerst op als je dit project wilt bewaren."))return;
+ if(driving)setDriving(false);
  removeRaceMeshes();scene.getMeshByName("RaceGround")?.dispose(false,false);
  objects.slice().filter(mesh=>!mesh.metadata?.raceGenerated).forEach(mesh=>mesh.dispose());
- objects=[];trackPoints=[];trackCenterline=[];car=null;carSpeed=0;drawingTrack=false;driving=false;releaseDriveInputs();
+ objects=[];trackPoints=[];trackCenterline=[];car=null;carSpeed=0;drawingTrack=false;releaseDriveInputs();
+ setupSceneLighting(scene);
  scene.getMeshByName("Grid")?.setEnabled(true);currentSurface="track";scene.clearColor=new BABYLON.Color4(.055,.085,.14,1);add("ground",new BABYLON.Vector3(0,0,0));pick(null);refreshRaceUI()
 };
 $("resetCamera").onclick=()=>{
@@ -598,8 +734,27 @@ $("grid").onchange=event=>scene?.getMeshByName("Grid")?.setEnabled(event.target.
 $("quality").onchange=event=>{
  if(!engine)return;
  engine.setHardwareScalingLevel(event.target.value==="high"?1:event.target.value==="battery"?1.8:1.25);
+ if(scene)setupSceneLighting(scene);
  engine.resize();status("Kwaliteit: "+event.target.value)
 };
+$("meshQuality").onchange=event=>{
+ meshDetail=event.target.value;
+ if(hasGeneratedTrack()&&trackPoints.length>=3)generateTrack();
+ else status("Modeldetail: "+(meshDetail==="high"?"high-poly":meshDetail==="low"?"mobiel":"gebalanceerd")+" · geldt voor nieuwe geometrie")
+};
+$("shadows").onchange=event=>{
+ shadowsEnabled=event.target.checked;
+ if(scene)setupSceneLighting(scene);
+ if(shadowsEnabled===event.target.checked)
+  status(shadowsEnabled?"Realtime schaduwkaarten ingeschakeld":"Realtime schaduwkaarten uitgeschakeld")
+};
+$("volumetricLighting").onchange=()=>updateVolumetricLighting();
+$("fullscreenToggle").onclick=toggleEditorFullscreen;
+document.addEventListener("fullscreenchange",()=>{syncFullscreenUi();engine?.resize()});
+document.addEventListener("webkitfullscreenchange",()=>{syncFullscreenUi();engine?.resize()});
+$("app").addEventListener("fullscreenerror",()=>{
+ $("app").classList.add("fullscreen-editor");syncFullscreenUi();status("Browser-fullscreen niet beschikbaar · focusmodus actief")
+});
 boot()
 })();
 </script></body></html>
