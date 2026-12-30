@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090e1b">
+<title>GameCreatorStudio 3D Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#142139;--line:#263754;--muted:#91a2c2;--text:#f4f7ff;--blue:#6c8cff;--cyan:#6bd8e8}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 18% -10%,#1b2c50 0,transparent 42%),var(--bg)}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:1800px;margin:auto}
+header{height:62px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0d1627ed;border-bottom:1px solid #ffffff12;backdrop-filter:blur(18px);z-index:2}
+.brand{font-weight:850;font-size:13px;letter-spacing:1.15px}.brand span{color:var(--blue)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:3px;font-weight:650}
+.actions{display:flex;gap:8px;align-items:center}
+button{appearance:none;border:1px solid #344765;background:linear-gradient(180deg,#1b2a43,#142138);color:var(--text);border-radius:11px;padding:10px 13px;font-weight:700;font-size:12px;box-shadow:0 3px 12px #0002;transition:transform .15s,border-color .15s,background .15s}
+button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.primary{border-color:#7893ff;background:linear-gradient(135deg,#7895ff,#526fdb);color:white;box-shadow:0 5px 18px #526fdb40}
+#workspace{display:flex;flex:1;min-height:0}
+#viewport{position:relative;flex:1;min-width:0;min-height:180px;background:radial-gradient(ellipse at 50% 40%,#182844 0,#0c1729 68%,#09111f 100%)}
+#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+#hint,#status{position:absolute;left:12px;padding:8px 11px;border-radius:10px;background:#0b1425d9;border:1px solid #ffffff18;color:#dbe5ff;font-size:11px;pointer-events:none;backdrop-filter:blur(12px);box-shadow:0 5px 20px #0002}
+#hint{top:12px}#status{bottom:12px;max-width:calc(100% - 24px)}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#182844,#080d18);color:#e8edff;z-index:3;font-size:13px;font-weight:700}
+#loading:before{content:"";width:22px;height:22px;border:2px solid #ffffff25;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#panel{width:340px;flex-shrink:0;background:linear-gradient(180deg,#111d30,#0d1728);border-left:1px solid #ffffff12;padding:14px;overflow:auto}
+.panel-heading{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.8px;margin:3px 2px 12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px;background:#091322;border:1px solid #ffffff10;border-radius:13px;margin-bottom:14px}
+.tabs button{padding:9px 3px;border:0;background:transparent;box-shadow:none;color:#9eafce;font-size:11px}
+.tabs button.active{background:linear-gradient(135deg,#304b80,#23385f);color:#fff;box-shadow:inset 0 0 0 1px #7895ff50}
+.section{display:none}.section.active{display:block}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tools button{min-height:48px;text-align:left;padding:10px 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.row button{flex:1;min-width:70px}
+label,small{font-size:11px;color:var(--muted)}small{display:block;line-height:1.55;margin-top:12px}
+input,select{background:#0a1424;border:1px solid #344765;border-radius:9px;color:#fff;padding:10px;min-width:0}
+input[readonly]{flex:1;width:100%}
+.section .row label{min-width:75px}
+.section .row select{flex:1}
+.section .row input[type=checkbox]{accent-color:var(--blue)}
+.object-list{display:grid;gap:5px;max-height:190px;overflow:auto;margin:8px 0}
+.object-entry{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;text-align:left;border-radius:8px;box-shadow:none}
+.object-entry.selected{border-color:var(--blue);background:#263b60}
+.object-entry .object-icon{width:20px;text-align:center}
+.object-entry .object-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.transform-grid{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-top:10px}
+.transform-grid .axis{font-size:10px;color:var(--muted);text-align:center}
+.transform-grid input{width:100%;padding:8px 4px;text-align:center;font-size:11px}
+.transform-grid .group{font-size:11px;font-weight:700;color:#dbe5ff}
+.empty-list{font-size:11px;color:var(--muted);padding:10px;text-align:center}
+@media(max-width:700px){
+ header{height:58px;padding:0 11px}.brand{font-size:11px}.brand small{font-size:8px}.actions button{padding:9px 10px}
+ #workspace{flex-direction:column}#viewport{flex:1;min-height:190px}
+ #panel{width:100%;max-height:52dvh;border-left:0;border-top:1px solid #ffffff16;padding:10px 11px max(12px,env(safe-area-inset-bottom))}
+ .panel-heading{display:none}.tabs{margin-bottom:10px}.tools{grid-template-columns:repeat(4,1fr);gap:6px}
+ .tools button{font-size:10px;min-height:45px;padding:6px 3px;text-align:center}
+}
+@media(min-width:701px){#app{height:100dvh}#panel{width:320px}}
+</style>
+</head>
+<body><div id="app">
+<header><div class="brand">✦ GAMECREATOR<span>STUDIO</span> / 3D</div><div class="actions"><button onclick="location.href='index.html'">⌂ Home</button><button class="primary" id="save">Save</button></div></header>
+<div id="workspace"><div id="viewport"><canvas id="renderCanvas"></canvas><div id="loading">3D-engine starten…</div><div id="hint">Sleep om te draaien · Knijp om te zoomen · Tik om te selecteren</div><div id="status">Renderer starten…</div></div>
+<aside id="panel"><div class="panel-heading">STUDIO CONTROLS</div>
+<div class="tabs"><button class="active" data-tab="create">＋ Maken</button><button data-tab="edit">↗ Bewerken</button><button data-tab="scene">▤ Scene</button><button data-tab="settings">⚙ Instellingen</button></div>
+<section class="section active" id="create"><div class="tools"><button data-add="box">🧊 Kubus</button><button data-add="sphere">🔵 Bol</button><button data-add="cylinder">🥫 Cilinder</button><button data-add="ground">▰ Platform</button><button id="importModel">⬆ 3D-model</button><input id="modelFile" type="file" accept=".glb,.gltf,.babylon" hidden></div><div class="row"><button id="duplicate">Dupliceren</button><button id="delete">Verwijderen</button></div><small>Voeg basisvormen toe of importeer eigen .glb/.gltf-modellen. Modellen worden lokaal in de huidige scène geladen.</small></section>
+<section class="section" id="edit"><div class="row"><label for="selectedName">Objectnaam</label><input id="selectedName" value="Niets geselecteerd" placeholder="Selecteer een object"></div><div class="transform-grid" aria-label="Positie in XYZ"><span class="group">Positie</span><span class="axis">X</span><span class="axis">Y</span><span class="axis">Z</span><span class="group">m</span><input data-transform="position.x" type="number" step="0.01" aria-label="Positie X"><input data-transform="position.y" type="number" step="0.01" aria-label="Positie Y"><input data-transform="position.z" type="number" step="0.01" aria-label="Positie Z"></div><div class="transform-grid" aria-label="Rotatie in graden"><span class="group">Rotatie</span><span class="axis">X°</span><span class="axis">Y°</span><span class="axis">Z°</span><span class="group">°</span><input data-transform="rotation.x" type="number" step="0.01" aria-label="Rotatie X in graden"><input data-transform="rotation.y" type="number" step="0.01" aria-label="Rotatie Y in graden"><input data-transform="rotation.z" type="number" step="0.01" aria-label="Rotatie Z in graden"></div><div class="transform-grid" aria-label="Schaal in XYZ"><span class="group">Schaal</span><span class="axis">X</span><span class="axis">Y</span><span class="axis">Z</span><span class="group">×</span><input data-transform="scaling.x" type="number" min="0.01" step="0.01" aria-label="Schaal X"><input data-transform="scaling.y" type="number" min="0.01" step="0.01" aria-label="Schaal Y"><input data-transform="scaling.z" type="number" min="0.01" step="0.01" aria-label="Schaal Z"></div><div class="row"><button data-mode="move">Verplaatsen</button><button data-mode="rotate">Draaien</button><button data-mode="scale">Schalen</button></div><div class="row"><button data-axis="x">X +</button><button data-axis="y">Y +</button><button data-axis="z">Z +</button></div><small>Voer positie en schaal in met decimalen; rotatie is in graden. De velden veranderen direct met de scene.</small></section>
+<section class="section" id="scene"><div class="row"><button id="newScene">Nieuwe scene</button><button id="resetCamera">Camera reset</button></div><div class="object-list" id="objectList" aria-label="Objecten in de scene"></div><div class="row"><button id="export">Exporteer scene</button><button id="load">Laad lokaal project</button></div><div class="row"><button id="importProject">Importeer JSON</button><input id="projectFile" type="file" accept=".json,application/json" hidden></div><small>De objectenlijst selecteert objecten rechtstreeks. Projecten bevatten de volledige Babylon-scene en worden lokaal opgeslagen.</small></section>
+<section class="section" id="settings"><div class="row"><label for="quality">Kwaliteit</label><select id="quality"><option value="high">Hoog</option><option value="balanced" selected>Gebalanceerd</option><option value="battery">Batterijbesparing</option></select></div><div class="row"><label><input type="checkbox" id="grid" checked> Hulpraster tonen</label></div><small>Gebalanceerd is een goed startpunt voor telefoons. Werkelijke prestaties hangen af van apparaat, browser en scènegrootte.</small></section>
+</aside></div></div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.40.0/babylonjs.loaders.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$("renderCanvas");
+let engine,scene,camera,selected=null,objects=[],mode="move";
+function status(t){$("status").textContent=t}
+function material(hex){const m=new BABYLON.StandardMaterial("mat",scene);m.diffuseColor=BABYLON.Color3.FromHexString(hex);return m}
+function syncObjects(){objects=scene.meshes.filter(m=>m.metadata?.kind&&m.name!=="Grid")}
+function refreshObjectList(){
+ const list=$("objectList");list.replaceChildren();
+ if(!objects.length){const empty=document.createElement("div");empty.className="empty-list";empty.textContent="Nog geen objecten";list.append(empty);return}
+ for(const m of objects){
+  const item=document.createElement("button");item.type="button";item.className="object-entry"+(m===selected?" selected":"");item.setAttribute("aria-pressed",String(m===selected));
+  const icon=document.createElement("span");icon.className="object-icon";icon.textContent=({box:"🧊",sphere:"🔵",cylinder:"🥫",ground:"▰",imported:"📦"})[m.metadata.kind]||"◈";
+  const name=document.createElement("span");name.className="object-name";name.textContent=m.name||"Object";
+  item.append(icon,name);item.onclick=()=>pick(m);list.append(item)
+ }
+}
+function refreshTransformFields(){
+ const active=!!selected;
+ document.querySelectorAll("[data-transform]").forEach(input=>{
+  input.disabled=!active;
+  if(!active){input.value="";return}
+  const [property,axis]=input.dataset.transform.split(".");
+  const value=selected[property][axis];
+  input.value=property==="rotation"?(value*180/Math.PI).toFixed(2):value.toFixed(2)
+ })
+ $("selectedName").disabled=!active;
+ $("selectedName").value=active?selected.name:"";
+}
+function pick(m){
+ selected=m;
+ refreshObjectList();
+ refreshTransformFields();
+ status(m?"Geselecteerd: "+m.name:"Geen object geselecteerd")
+}
+function add(type,pos){
+ let mesh;
+ if(type==="box")mesh=BABYLON.MeshBuilder.CreateBox("Kubus",{size:2},scene);
+ if(type==="sphere")mesh=BABYLON.MeshBuilder.CreateSphere("Bol",{diameter:1.8,segments:24},scene);
+ if(type==="cylinder")mesh=BABYLON.MeshBuilder.CreateCylinder("Cilinder",{height:2,diameter:1.4,tessellation:24},scene);
+ if(type==="ground")mesh=BABYLON.MeshBuilder.CreateBox("Platform",{width:6,height:.25,depth:6},scene);
+ if(!mesh)return;
+ mesh.position.copyFrom(pos||new BABYLON.Vector3(0,type==="ground"?0:1,0));
+ mesh.material=material(["#6489ef","#e49b57","#6bc5a2","#bd83e8"][objects.length%4]);
+ mesh.metadata={kind:type};objects.push(mesh);pick(mesh);return mesh
+}
+function makeScene(){
+ const next=new BABYLON.Scene(engine);next.clearColor=new BABYLON.Color4(.055,.085,.14,1);
+ const nextCamera=new BABYLON.ArcRotateCamera("Camera",-Math.PI/4,Math.PI/3,17,new BABYLON.Vector3(0,1,0),next);
+ nextCamera.lowerRadiusLimit=3;nextCamera.upperRadiusLimit=80;nextCamera.wheelPrecision=45;
+ const light=new BABYLON.HemisphericLight("Ambient",new BABYLON.Vector3(0,1,0),next);light.intensity=.9;
+ const lines=[];for(let i=-20;i<=20;i++){lines.push([new BABYLON.Vector3(i,.006,-20),new BABYLON.Vector3(i,.006,20)]);lines.push([new BABYLON.Vector3(-20,.006,i),new BABYLON.Vector3(20,.006,i)])}
+ const grid=BABYLON.MeshBuilder.CreateLineSystem("Grid",{lines,updatable:false},next);grid.color=new BABYLON.Color3(.22,.31,.48);grid.alpha=.48;grid.isPickable=false;
+ return next
+}
+function attachScene(next){
+ scene=next;camera=scene.activeCamera;
+ if(camera){camera.lowerRadiusLimit=3;camera.upperRadiusLimit=80;camera.wheelPrecision=45;camera.attachControl(canvas,true)}
+ syncObjects();pick(null);
+ scene.onPointerObservable.add(info=>{
+  if(info.type!==BABYLON.PointerEventTypes.POINTERPICK)return;
+  const m=info.pickInfo?.hit?info.pickInfo.pickedMesh:null;
+  pick(m?.metadata?.kind?m:null)
+ })
+}
+async function serializeProject(){
+ return {format:"GCS3D",version:2,savedAt:new Date().toISOString(),scene:await BABYLON.SceneSerializer.SerializeAsync(scene)}
+}
+function validateProject(data){
+ if(!data||data.format!=="GCS3D"||data.version!==2||!data.scene||!Array.isArray(data.scene.meshes))
+  throw Error("Ongeldig of niet-ondersteund GCS3D-projectbestand");
+}
+function restoreLegacyProject(data){
+ if(!Array.isArray(data.objects))throw Error("Ongeldig GCS3D v1-projectbestand");
+ const supported=new Set(["box","sphere","cylinder","ground"]);
+ for(const item of data.objects){
+  if(item.kind==="imported")throw Error("Dit v1-project bevatte geïmporteerde modellen zonder meshdata; importeer het model opnieuw");
+  if(!supported.has(item.kind)||![item.p,item.r,item.s].every(value=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite))||!/^#[\da-f]{6}$/i.test(item.c||""))
+   throw Error("Ongeldige objectgegevens in het v1-project");
+ }
+ const previous=scene,previousCamera=camera,replacement=makeScene();
+ scene=replacement;objects=[];
+ try{
+  for(const item of data.objects){
+   const mesh=add(item.kind,BABYLON.Vector3.FromArray(item.p));
+   mesh.name=item.name||mesh.name;
+   mesh.rotation.copyFrom(BABYLON.Vector3.FromArray(item.r));
+   mesh.scaling.copyFrom(BABYLON.Vector3.FromArray(item.s));
+   mesh.material=material(item.c)
+  }
+  previousCamera?.detachControl(canvas);attachScene(replacement);previous.dispose();status("Oud project gemigreerd en geladen")
+ }catch(error){
+  replacement.dispose();scene=previous;camera=previousCamera;previousCamera?.attachControl(canvas,true);syncObjects();pick(null);throw error
+ }
+}
+async function restoreProject(data){
+ if(data?.format==="GCS3D"&&data.version===1)return restoreLegacyProject(data);
+ validateProject(data);
+ let replacement;
+ try{
+  replacement=await BABYLON.SceneLoader.LoadAsync("","data:"+JSON.stringify(data.scene),engine);
+  if(!replacement.activeCamera)throw Error("Project bevat geen actieve camera");
+  const prior=scene,priorCamera=camera;
+  priorCamera?.detachControl(canvas);
+  try{attachScene(replacement);prior.dispose()}
+  catch(error){scene=prior;camera=priorCamera;priorCamera?.attachControl(canvas,true);syncObjects();pick(null);throw error}
+  status("Volledige scene geladen")
+ }catch(error){replacement?.dispose();throw error}
+}
+let databasePromise;
+function openDatabase(){
+ if(!("indexedDB"in window))return Promise.reject(Error("Deze browser ondersteunt IndexedDB niet"));
+ if(databasePromise)return databasePromise;
+ databasePromise=new Promise((resolve,reject)=>{
+  const request=indexedDB.open("gcs-3d-projects",1);
+  request.onupgradeneeded=()=>request.result.createObjectStore("projects");
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||Error("Lokale database kon niet worden geopend"))
+ });
+ return databasePromise
+}
+async function storeProject(data){
+ const db=await openDatabase();
+ await new Promise((resolve,reject)=>{
+  const transaction=db.transaction("projects","readwrite");
+  transaction.objectStore("projects").put(JSON.stringify(data),"latest");
+  transaction.oncomplete=resolve;
+  transaction.onerror=()=>reject(transaction.error||Error("Opslaan mislukt"));
+  transaction.onabort=()=>reject(transaction.error||Error("Opslaan afgebroken"))
+ })
+}
+async function readProject(){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const request=db.transaction("projects","readonly").objectStore("projects").get("latest");
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||Error("Project kon niet worden gelezen"))
+ })
+}
+async function saveToDevice(){
+ try{await storeProject(await serializeProject());status("Volledige scene opgeslagen op dit apparaat")}
+ catch(error){status("Opslaan mislukt: "+error.message)}
+}
+async function loadFromDevice(){
+ try{
+  const saved=await readProject();
+  if(saved){await restoreProject(JSON.parse(saved));return}
+  const legacy=localStorage.getItem("gcs-3d-project");
+  if(legacy){await restoreProject(JSON.parse(legacy));return}
+  throw Error("Er staat nog geen lokaal project opgeslagen")
+ }catch(error){status("Laden mislukt: "+error.message)}
+}
+async function exportProject(){
+ try{
+  const blob=new Blob([JSON.stringify(await serializeProject(),null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="gamecreatorstudio-3d.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);status("Complete scene geëxporteerd")
+ }catch(error){status("Exporteren mislukt: "+error.message)}
+}
+async function boot(){
+ try{
+  if(!window.BABYLON)throw Error("Babylon.js kon niet laden. Controleer je internetverbinding.");
+  engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,premultipliedAlpha:false});status("WebGL actief");
+  const initial=makeScene();attachScene(initial);
+  add("ground",new BABYLON.Vector3(0,0,0));add("box",new BABYLON.Vector3(0,1.2,0));pick(null);
+  engine.runRenderLoop(()=>{if(scene)scene.render()});
+  window.addEventListener("resize",()=>engine.resize());$("loading").style.display="none"
+ }catch(error){$("loading").textContent="Engine kon niet starten: "+(error?.message||String(error));status("Startfout — controleer internetverbinding en laad opnieuw")}
+}
+document.querySelectorAll("[data-tab]").forEach(button=>button.onclick=()=>{
+ document.querySelectorAll("[data-tab]").forEach(tab=>tab.classList.toggle("active",tab===button));
+ document.querySelectorAll(".section").forEach(section=>section.classList.toggle("active",section.id===button.dataset.tab))
+});
+document.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>add(button.dataset.add));
+document.querySelectorAll("[data-mode]").forEach(button=>button.onclick=()=>{mode=button.dataset.mode;status("Bewerking: "+mode)});
+document.querySelectorAll("[data-axis]").forEach(button=>button.onclick=()=>{
+ if(!selected)return status("Selecteer eerst een object");
+ const axis=button.dataset.axis;
+ if(mode==="move")selected.position[axis]+=.5;
+ if(mode==="rotate")selected.rotation[axis]+=.15;
+ if(mode==="scale")selected.scaling[axis]=Math.max(.01,selected.scaling[axis]+.15);
+ refreshTransformFields()
+});
+document.querySelectorAll("[data-transform]").forEach(input=>input.addEventListener("input",()=>{
+ if(!selected)return;
+ const value=Number(input.value);
+ if(input.value.trim()===""||!Number.isFinite(value))return;
+ const [property,axis]=input.dataset.transform.split(".");
+ selected[property][axis]=property==="rotation"?value*Math.PI/180:property==="scaling"?Math.max(.01,value):value;
+ if(property==="scaling"&&value<.01)input.value=".01"
+}));
+$("selectedName").addEventListener("change",()=>{
+ if(!selected)return;
+ const name=$("selectedName").value.trim();
+ if(name){selected.name=name;refreshObjectList();status("Object hernoemd: "+name)}
+ else $("selectedName").value=selected.name
+});
+$("delete").onclick=()=>{
+ if(!selected)return;
+ const removed=selected;objects=objects.filter(mesh=>mesh!==removed);removed.dispose();pick(null)
+};
+$("duplicate").onclick=()=>{
+ if(!selected)return;
+ const copy=selected.clone(selected.name+" kopie");
+ if(!copy)return status("Dit object kan niet worden gedupliceerd");
+ copy.metadata={...(selected.metadata||{})};copy.position.x+=1.3;objects.push(copy);pick(copy)
+};
+$("importModel").onclick=()=>$("modelFile").click();
+$("modelFile").onchange=async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const ext=file.name.toLowerCase().split(".").pop();
+ if(!["glb","gltf","babylon"].includes(ext)){status("Gebruik een .glb, .gltf of .babylon bestand");event.target.value="";return}
+ try{
+  status("3D-model importeren…");
+  const url=URL.createObjectURL(file);let result;
+  try{result=await BABYLON.SceneLoader.ImportMeshAsync("", "", url, scene)}
+  finally{URL.revokeObjectURL(url)}
+  const imported=result.meshes.filter(mesh=>mesh.getTotalVertices()>0);
+  imported.forEach(mesh=>{mesh.isPickable=true;mesh.metadata={...(mesh.metadata||{}),kind:"imported"};objects.push(mesh)});
+  if(imported.length){refreshObjectList();pick(imported[0]);status("Model geïmporteerd: "+file.name)}
+  else status("Bestand geladen, maar bevatte geen zichtbare meshes")
+ }catch(error){status("Importeren mislukt: "+error.message)}
+ event.target.value=""
+};
+$("save").onclick=saveToDevice;
+$("load").onclick=loadFromDevice;
+$("export").onclick=exportProject;
+$("importProject").onclick=()=>$("projectFile").click();
+$("projectFile").onchange=async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ try{await restoreProject(JSON.parse(await file.text()))}
+ catch(error){status("Project importeren mislukt: "+error.message)}
+ event.target.value=""
+};
+$("newScene").onclick=()=>{
+ if(!confirm("Nieuwe scene starten? Sla eerst op als je dit project wilt bewaren."))return;
+ objects.slice().forEach(mesh=>mesh.dispose());objects=[];add("ground",new BABYLON.Vector3(0,0,0));pick(null)
+};
+$("resetCamera").onclick=()=>{
+ if(!camera)return;
+ camera.setTarget(new BABYLON.Vector3(0,1,0));camera.alpha=-Math.PI/4;camera.beta=Math.PI/3;camera.radius=17
+};
+$("grid").onchange=event=>scene?.getMeshByName("Grid")?.setEnabled(event.target.checked);
+$("quality").onchange=event=>{
+ if(!engine)return;
+ engine.setHardwareScalingLevel(event.target.value==="high"?1:event.target.value==="battery"?1.8:1.25);
+ engine.resize();status("Kwaliteit: "+event.target.value)
+};
+boot()
+})();
+</script></body></html>
