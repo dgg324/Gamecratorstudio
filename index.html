@@ -300,5 +300,153 @@ level[8][7]="platform";
 level[6][11]="coin";
 draw();
 </script>
+
+<style>
+#premiumHome {
+  position:fixed;inset:0;z-index:9999;overflow:auto;
+  padding:35px 20px 50px;color:#f7f8ff;
+  background:radial-gradient(ellipse at 85% 0%,#293d70 0%,transparent 42%),#090e1b;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#premiumHome *{box-sizing:border-box}
+#premiumHome .home-wrap{max-width:850px;margin:auto}
+#premiumHome .brand{font-size:14px;font-weight:700;letter-spacing:.5px;color:#c5d2ff}
+#premiumHome .hero{
+ margin-top:35px;padding:32px 23px;border-radius:25px;
+ background:linear-gradient(140deg,#263b68,#141d33 75%);
+ border:1px solid #53658b;box-shadow:0 20px 55px #0005
+}
+#premiumHome .eyebrow{font-size:11px;letter-spacing:2px;color:#aebfff;font-weight:700}
+#premiumHome h1{font-size:39px;line-height:1.08;letter-spacing:-1.5px;margin:15px 0}
+#premiumHome p{color:#bdc8e0;line-height:1.6;font-size:14px}
+#premiumHome button{
+ border:1px solid #627ab8;border-radius:13px;padding:14px 17px;
+ color:white;background:linear-gradient(135deg,#6689f5,#4969ce);
+ font-size:14px;font-weight:700;cursor:pointer
+}
+#premiumHome .section-title{font-size:17px;margin:28px 0 13px}
+#premiumHome .templates{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+#premiumHome .template{
+ text-align:left;min-height:115px;padding:15px;
+ background:linear-gradient(145deg,#202c46,#151e31);
+ border:1px solid #35435f;border-radius:17px
+}
+#premiumHome .template span{display:block;font-size:25px;margin-bottom:12px}
+#premiumHome .template small{display:block;color:#aab7d2;font-weight:400;margin-top:5px}
+#premiumHome .recent{
+ padding:16px;border:1px solid #303d58;border-radius:16px;
+ background:#151e30;color:#aebbd5;font-size:13px
+}
+#premiumHome .bottom-note{text-align:center;color:#7685a5;font-size:11px;margin-top:30px}
+#premiumHome .secondary{background:#202c46;border-color:#394b70}
+@media(min-width:650px){#premiumHome .templates{grid-template-columns:repeat(4,1fr)}}
+</style>
+
+<div id="premiumHome">
+ <div class="home-wrap">
+  <div class="brand">✦ GAMECREATORSTUDIO</div>
+  <div class="hero">
+   <div class="eyebrow">YOUR CREATIVE SPACE</div>
+   <h1>Dream it.<br>Build it.<br>Play it.</h1>
+   <p>Turn your ideas into games. Start with a blank project or choose a template and create something amazing.</p>
+   <button onclick="gcsStart()">＋ Create New Game</button>
+  </div>
+
+  <h2 class="section-title">Start with a template</h2>
+  <div class="templates">
+   <button class="template" onclick="gcsTemplate('Platformer')">
+    <span>🏃</span><strong>Platformer</strong><small>Jump and explore</small>
+   </button>
+   <button class="template" onclick="gcsTemplate('Adventure')">
+    <span>🗺️</span><strong>Adventure</strong><small>Create a world</small>
+   </button>
+   <button class="template" onclick="gcsTemplate('Puzzle')">
+    <span>🧩</span><strong>Puzzle</strong><small>Challenge the mind</small>
+   </button>
+   <button class="template" onclick="gcsTemplate('Endless Runner')">
+    <span>⚡</span><strong>Endless Runner</strong><small>Keep on running</small>
+   </button>
+  </div>
+
+  <h2 class="section-title">Recent projects</h2>
+  <div class="recent" id="gcsRecent">Your saved project will appear here.</div>
+  <p style="text-align:center;margin-top:20px">
+   <button class="secondary" onclick="gcsOpenEditor()">Open Game Editor →</button>
+  </p>
+  <div class="bottom-note">Made for creators. Built for imagination.</div>
+ </div>
+</div>
+
+<script>
+(function(){
+ const home=document.getElementById("premiumHome");
+ document.querySelector("header").style.display="none";
+ document.querySelector("main").style.display="none";
+
+ window.gcsOpenEditor=function(){
+  home.style.display="none";
+  document.querySelector("header").style.display="";
+  document.querySelector("main").style.display="";
+  window.scrollTo(0,0);
+ };
+
+ window.gcsStart=function(){
+  level=emptyLevel();
+  document.getElementById("projectName").value="My First Game";
+  stopGame();draw();gcsOpenEditor();
+ };
+
+ window.gcsTemplate=function(kind){
+  level=emptyLevel();
+  document.getElementById("projectName").value="My "+kind+" Game";
+  for(let x=0;x<cols;x++)level[10][x]="ground";
+  level[9][3]="player";
+  if(kind==="Platformer"){level[8][7]="platform";level[6][11]="coin";level[9][15]="enemy";}
+  if(kind==="Adventure"){level[8][5]="platform";level[7][10]="coin";level[9][16]="coin";}
+  if(kind==="Puzzle"){level[8][4]="platform";level[8][10]="platform";level[7][14]="coin";}
+  if(kind==="Endless Runner"){level[9][7]="hazard";level[9][12]="coin";level[9][16]="hazard";}
+  stopGame();draw();gcsOpenEditor();
+ };
+
+ window.gcsShowHome=function(){
+  stopGame();
+  document.querySelector("header").style.display="none";
+  document.querySelector("main").style.display="none";
+  home.style.display="block";
+  gcsRefreshRecent();
+ };
+
+ window.gcsRefreshRecent=function(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem("gcs-project"));}catch(e){}
+  const box=document.getElementById("gcsRecent");
+  if(saved&&saved.name){
+   box.textContent="🎮 "+saved.name+" — ";
+   const b=document.createElement("button");
+   b.textContent="Open project";
+   b.style.padding="9px 12px";
+   b.onclick=function(){loadProject();gcsOpenEditor();};
+   box.appendChild(b);
+  }else{
+   box.textContent="No saved projects yet. Create a game and tap Save.";
+  }
+ };
+
+ const oldSave=window.saveProject;
+ window.saveProject=function(){
+  oldSave();
+  gcsRefreshRecent();
+ };
+
+ const homeButton=document.createElement("button");
+ homeButton.textContent="⌂ Home";
+ homeButton.style.margin="10px";
+ homeButton.onclick=gcsShowHome;
+ document.querySelector("header").appendChild(homeButton);
+
+ gcsRefreshRecent();
+})();
+</script>
+
 </body>
 </html>
